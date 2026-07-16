@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Servant's Sunset Map</title>
+<style>
+  /* ---------- Sunset token system ---------- */
+  :root{
+    --night:#1c1038;   /* deep dusk sky */
+    --dusk:#3a1550;
+    --wine:#6d1c4e;
+    --panel:#2a1442;   /* card bg */
+
+    --cream:#fff3dc;   /* headings */
+    --sand:#f4d9b0;    /* body text */
+    --clay:#d99a72;    /* muted text */
+    --dim:#9c6f78;     /* faint */
+
+    --gold:#ffcf3a;
+    --amber:#ffab2e;
+    --orange:#ff7d2e;
+    --coral:#ff5d54;
+    --rose:#ff6fa0;
+
+    --sans:"Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;
+    --mono:"SFMono-Regular",ui-monospace,"Cascadia Code","Courier New",monospace;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+
+  body{
+    min-height:100vh;
+    color:var(--sand);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    /* dusk sky up top melting into a glowing sun at the horizon */
+    background:
+      radial-gradient(90% 55% at 50% 118%, var(--gold) 0%, var(--orange) 22%, var(--coral) 40%, transparent 68%),
+      linear-gradient(180deg, var(--night) 0%, var(--dusk) 45%, var(--wine) 78%, #8a2340 100%);
+    background-attachment:fixed;
+  }
+
+  /* soft haze layer */
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(70% 40% at 50% 120%, rgba(255,207,58,.28), transparent 70%);
+  }
+
+  .wrap{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:26px 18px 120px}
+
+  /* ---------- Header ---------- */
+  header{text-align:center;padding:14px 4px 34px}
+  .eyebrow{
+    font-family:var(--mono);font-size:11px;letter-spacing:.4em;text-transform:uppercase;
+    color:var(--gold);margin-bottom:14px;text-indent:.4em;
+  }
+  .eyebrow .dot{
+    display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);
+    box-shadow:0 0 9px var(--gold),0 0 18px var(--amber);margin-right:9px;vertical-align:middle;
+    animation:pulse 2.2s ease-in-out infinite;
+  }
+  h1{
+    color:var(--cream);font-size:28px;line-height:1.16;font-weight:800;letter-spacing:-.01em;
+    text-shadow:0 0 26px rgba(255,171,46,.5);
+  }
+  h1 .glow{color:var(--gold);text-shadow:0 0 20px rgba(255,207,58,.8)}
+  .sub{margin-top:14px;font-size:12.5px;color:var(--clay);max-width:330px;margin-inline:auto}
+  .hint{margin-top:20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim)}
+  .hint::before{content:"\2600  "}
+
+  /* ---------- Spine ---------- */
+  .map{position:relative;padding-top:6px}
+  .map::before{
+    content:"";position:absolute;left:50%;top:0;bottom:60px;width:4px;margin-left:-2px;
+    background:linear-gradient(180deg,var(--gold),var(--amber),var(--orange),var(--coral),var(--rose));
+    box-shadow:0 0 16px rgba(255,171,46,.6);opacity:.6;border-radius:4px;
+  }
+  .map::after{
+    content:"";position:absolute;left:50%;top:0;width:10px;height:44px;margin-left:-5px;border-radius:10px;
+    background:var(--cream);filter:blur(2px);opacity:.9;animation:travel 5.5s linear infinite;
+  }
+
+  /* ---------- Node ---------- */
+  .node{position:relative;display:flex;flex-direction:column;align-items:center;margin-bottom:26px}
+
+  /* the big sun-sign: icon + heading live INSIDE it */
+  .sign{
+    position:relative;z-index:2;width:224px;min-height:150px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    padding:20px 18px;cursor:pointer;text-align:center;
+    color:var(--cream);font-family:var(--sans);
+    border-radius:26px;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(255,255,255,.10), transparent 55%),
+      linear-gradient(160deg, var(--panel), #1d0f30);
+    border:2px solid var(--ac,var(--gold));
+    box-shadow:0 0 0 5px rgba(0,0,0,.18), 0 10px 30px rgba(0,0,0,.4), 0 0 26px -6px var(--ac,var(--gold));
+    animation:bob 2.6s ease-in-out infinite;animation-delay:var(--d,0s);
+    transition:transform .2s ease, box-shadow .3s ease;
+  }
+  .sign::before{ /* orbiting sun ring */
+    content:"";position:absolute;inset:-9px;border-radius:32px;
+    border:2px dashed var(--ac,var(--gold));opacity:.4;animation:spin 9s linear infinite;
+  }
+  .sign:hover,.sign:focus-visible{box-shadow:0 0 0 5px rgba(0,0,0,.18),0 12px 34px rgba(0,0,0,.5),0 0 34px -2px var(--ac,var(--gold));outline:none}
+  .sign:focus-visible{outline:2px solid var(--ac);outline-offset:5px}
+  .node.open .sign{animation:none;transform:scale(1.02)}
+
+  .glyph{
+    width:60px;height:60px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 40%, var(--ac,var(--gold)), #2a1442 78%);
+    box-shadow:0 0 20px -2px var(--ac,var(--gold)), inset 0 0 14px -4px rgba(0,0,0,.6);
+    color:#1c1038;
+  }
+  .glyph svg{width:32px;height:32px}
+
+  .step{font-family:var(--mono);font-size:9.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--ac,var(--gold))}
+  .sign h2{font-size:15px;font-weight:700;line-height:1.25;color:var(--cream);max-width:180px}
+  .tap{font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+  .node.open .tap{color:var(--ac)}
+
+  /* ---------- Expanding content ---------- */
+  .content{width:100%;max-width:460px;overflow:hidden;max-height:0;opacity:0;
+    transition:max-height .5s cubic-bezier(.4,0,.2,1),opacity .3s ease,margin .3s ease}
+  .node.open .content{max-height:1800px;opacity:1;margin-top:14px}
+  .panel{
+    background:rgba(28,16,56,.66);border:1px solid rgba(255,171,46,.22);border-radius:16px;
+    padding:17px 18px;font-size:14px;color:var(--sand);
+    backdrop-filter:blur(3px);
+  }
+  .panel p{margin-bottom:12px}.panel p:last-child{margin-bottom:0}
+  .verse{display:block;border-left:2px solid var(--ac,var(--gold));padding:8px 0 8px 13px;margin:4px 0 13px;
+    color:var(--cream);font-style:italic;font-size:13.5px}
+  .verse .ref{display:block;font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ac,var(--gold));margin-top:6px}
+  .panel strong{color:var(--cream);font-weight:700}
+
+  /* ---------- Destination ---------- */
+  .terminus{margin-top:2px}
+  .orb{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 38%, var(--gold), var(--orange) 62%, #2a1442 100%);
+    box-shadow:0 0 40px -2px var(--gold),0 0 0 6px rgba(0,0,0,.2);color:#1c1038;
+    animation:pulse 2.8s ease-in-out infinite}
+  .orb svg{width:36px;height:36px}
+  .terminus p{font-size:13px;color:var(--clay);max-width:320px;margin:14px auto 0;text-align:center}
+  .terminus .big{color:var(--cream);font-weight:700;font-size:15.5px;display:block;margin-bottom:6px}
+
+  /* ---------- EASTER EGG (bottom-right) ---------- */
+  .egg{
+    position:fixed;right:16px;bottom:16px;z-index:40;
+    width:52px;height:52px;border-radius:50%;cursor:pointer;border:none;
+    display:grid;place-items:center;color:#1c1038;
+    background:radial-gradient(circle at 50% 40%, var(--rose), var(--wine) 75%);
+    box-shadow:0 0 14px -2px var(--rose),0 4px 14px rgba(0,0,0,.5);
+    opacity:.55;
+    animation:eggpulse 3.4s ease-in-out infinite;
+    transition:opacity .3s ease,transform .3s ease;
+  }
+  .egg:hover,.egg:focus-visible{opacity:1;transform:scale(1.12) rotate(8deg);outline:none}
+  .egg:focus-visible{outline:2px solid var(--rose);outline-offset:4px}
+  .egg svg{width:24px;height:24px}
+  .egg .tip{
+    position:absolute;right:60px;bottom:12px;white-space:nowrap;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--sand);background:rgba(28,16,56,.9);border:1px solid rgba(255,111,160,.4);
+    padding:5px 9px;border-radius:8px;opacity:0;transform:translateX(6px);transition:.25s;pointer-events:none;
+  }
+  .egg:hover .tip,.egg:focus-visible .tip{opacity:1;transform:translateX(0)}
+
+  /* overlay */
+  .overlay{
+    position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;
+    background:rgba(12,6,26,.72);backdrop-filter:blur(4px);padding:0 14px 14px;
+  }
+  .overlay.show{display:flex;animation:fade .3s ease}
+  .modal{
+    width:100%;max-width:500px;max-height:82vh;overflow-y:auto;
+    background:linear-gradient(160deg,var(--panel),#180d2c);
+    border:2px solid var(--rose);border-radius:22px 22px 18px 18px;
+    box-shadow:0 -6px 40px rgba(255,111,160,.25),0 10px 40px rgba(0,0,0,.6);
+    padding:22px 20px 24px;animation:rise .35s cubic-bezier(.4,0,.2,1);
+  }
+  .modal .tagline{font-family:var(--mono);font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--rose);margin-bottom:8px}
+  .modal h3{color:var(--cream);font-size:19px;font-weight:800;line-height:1.2;margin-bottom:14px}
+  .modal p{font-size:13.5px;color:var(--sand);margin-bottom:12px}
+  .modal strong{color:var(--cream)}
+  .modal .foot{font-size:11.5px;color:var(--dim);font-style:italic;border-top:1px dashed rgba(255,111,160,.3);padding-top:11px;margin-top:4px}
+  .close{position:sticky;top:0;float:right;margin:-6px -4px 0 0;width:34px;height:34px;border-radius:50%;
+    border:1px solid rgba(255,111,160,.4);background:rgba(28,16,56,.8);color:var(--rose);font-size:18px;cursor:pointer;line-height:1}
+  .close:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+
+  /* ---------- Keyframes ---------- */
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+  @keyframes eggpulse{0%,100%{box-shadow:0 0 12px -3px var(--rose),0 4px 14px rgba(0,0,0,.5)}50%{box-shadow:0 0 22px 1px var(--rose),0 4px 14px rgba(0,0,0,.5)}}
+  @keyframes travel{0%{top:0;opacity:0}8%{opacity:.9}92%{opacity:.9}100%{top:calc(100% - 60px);opacity:0}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;scroll-behavior:auto}
+    .content{transition:none}
+  }
+  @media (min-width:521px){h1{font-size:31px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow"><span class="dot"></span>A Journey Toward the Light</div>
+    <h1>Serving an <span class="glow">Unjust Boss</span><br>&amp; the Road Home</h1>
+    <p class="sub">Follow the suns down the horizon — from faithful work to the one bridge back to the Father.</p>
+    <p class="hint">Tap a sun to open it</p>
+  </header>
+
+  <div class="map">
+
+    <!-- 1 -->
+    <div class="node" style="--ac:var(--gold)">
+      <button class="sign" aria-expanded="false" style="--d:0s">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4-3 7-7 8-4-1-7-4-7-8V7z"/><path d="M9 14l4-5"/></svg></span>
+        <span class="step">Sun 01</span>
+        <h2>Submission that isn't about the leader</h2>
+        <span class="tap">tap to open</span>
+      </button>
+      <div class="content"><div class="panel">
+        <span class="verse">Servants, be subject to your masters with all respect — not only to the good and gentle but also to the unjust… enduring unjustly, mindful of God, is a gracious thing in His sight.<span class="ref">1 Peter 2:18–20</span></span>
+        <p>Scripture doesn't pretend injustice away — it openly names some leaders as <strong>unjust</strong>. Your patient endurance isn't approval of a bad boss; it's an act of faith aimed at God.</p>
+        <p>The audience of your character is <strong>heaven</strong>, not the person mistreating you.</p>
+      </div></div>
+    </div>
+
+    <!-- 2 -->
+    <div class="node" style="--ac:var(--amber)">
+      <button class="sign" aria-expanded="false" style="--d:.3s">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l4 3 5-6 5 6 4-3-2 11H5z"/></svg></span>
+        <span class="step">Sun 02</span>
+        <h2>Your real boss is Jesus</h2>
+        <span class="tap">tap to open</span>
+      </button>
+      <div class="content"><div class="panel">
+        <span class="verse">Whatever you do, work heartily, as for the Lord and not for men… You are serving the Lord Christ.<span class="ref">Colossians 3:23–24</span></span>
+        <p>The person signing your paycheck isn't your ultimate boss — <strong>Jesus is</strong>. Work done with excellence is offered to Him.</p>
+        <p>So your reward no longer hinges on whether your earthly boss is fair or grateful. It's <strong>secured by God</strong>, who overlooks no act of faithfulness.</p>
+      </div></div>
+    </div>
+
+    <!-- 3 -->
+    <div class="node" style="--ac:var(--orange)">
+      <button class="sign" aria-expanded="false" style="--d:.6s">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17c3-5 5-5 5 0M17 17c0-5 2-5 5 0M7 17c2.5-6 7.5-6 10 0"/><path d="M2 17h20"/></svg></span>
+        <span class="step">Sun 03</span>
+        <h2>Why it has to be Jesus specifically</h2>
+        <span class="tap">tap to open</span>
+      </button>
+      <div class="content"><div class="panel">
+        <span class="verse">There is one God, and one mediator between God and men, the man Christ Jesus.<span class="ref">1 Timothy 2:5</span></span>
+        <p>God is holy and infinite; we are finite and separated by sin. Between them is a chasm — and <strong>a bridge can't be built from only one side</strong>. A mediator must fully represent both. Jesus, fully God and fully man, uniquely can.</p>
+        <span class="verse">I am the way, and the truth, and the life. No one comes to the Father except through me.<span class="ref">John 14:6</span></span>
+        <p>The Father is the destination. Jesus is the road. Without the road, the destination stays out of reach.</p>
+      </div></div>
+    </div>
+
+    <!-- 4 -->
+    <div class="node" style="--ac:var(--coral)">
+      <button class="sign" aria-expanded="false" style="--d:.9s">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-9-9c-1.5-3.5 1-6.5 4-6 2 .3 3 2 5 4 2-2 3-3.7 5-4 3-.5 5.5 2.5 4 6-2 4.5-9 9-9 9z"/></svg></span>
+        <span class="step">Sun 04</span>
+        <h2>Why every one of us needs that road</h2>
+        <span class="tap">tap to open</span>
+      </button>
+      <div class="content"><div class="panel">
+        <p>"I don't steal, I don't hurt anyone — why need a Savior?" But God reads the <strong>quietest thoughts and hidden motives</strong>, not just outward behavior.</p>
+        <span class="verse">Everyone angry with his brother… everyone who looks with lustful intent has already done it in his heart.<span class="ref">Matthew 5:22, 28</span></span>
+        <p><strong>Sin is an inside job.</strong> Hatred is spiritual murder; a lingering lustful thought, spiritual adultery.</p>
+        <span class="verse">The Lord weighs the spirit… the Lord looks on the heart.<span class="ref">Proverbs 16:2 · 1 Samuel 16:7</span></span>
+        <p>Even good deeds get stained by selfish motive. Held to that standard, "good enough" falls apart for all of us.</p>
+      </div></div>
+    </div>
+
+    <!-- 5 -->
+    <div class="node" style="--ac:var(--rose)">
+      <button class="sign" aria-expanded="false" style="--d:1.2s">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M18 6l-2 2M6 18l2-2M18 18l-2-2"/></svg></span>
+        <span class="step">Sun 05 · Arrival</span>
+        <h2>Bringing it all together</h2>
+        <span class="tap">tap to open</span>
+      </button>
+      <div class="content"><div class="panel">
+        <p>The threads form one picture. We work faithfully even under unfair authority — not because injustice is fine, but because our obedience is offered to <strong>God, who sees and rewards</strong>.</p>
+        <p>That only makes sense once we grasp that <strong>Jesus is our true Master</strong>. Yet we can't approach Him on our own merit — weighed at the level of thought and motive, we all fall short and need a Savior.</p>
+        <p>Which is why the mediator matters: the same Jesus we <strong>serve as Lord</strong> is the one bridge across the chasm — the road that carries us home.</p>
+        <p><strong>The invitation runs both ways:</strong> trust Jesus as the mediator who saves you, then serve Him as the Master worthy of your best — at work, under difficult people, and in the hidden places only He can see.</p>
+      </div></div>
+    </div>
+
+    <!-- terminus -->
+    <div class="node terminus" style="--ac:var(--gold)">
+      <div class="orb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-6 8 6v11"/><path d="M9 20v-6h6v6"/></svg></div>
+      <p><span class="big">Destination: the Father</span>Reached by one road, through one mediator — served as one Master.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== Easter egg ===== -->
+<button class="egg" id="egg" aria-label="Open the hidden note on other faiths">
+  <span class="tip">A hidden signal…</span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.3"/><path d="M12 17h.01"/></svg>
+</button>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="eggTitle">
+  <div class="modal">
+    <button class="close" id="closeEgg" aria-label="Close">×</button>
+    <div class="tagline">◈ Bonus transmission · why a perfect sacrifice</div>
+    <h3 id="eggTitle">A gracious God, and the other paths</h3>
+    <p>If sin reaches the hidden heart, how could that debt ever be paid? Here Christianity answers differently from the world's other great faiths.</p>
+    <p><strong>Islam:</strong> salvation rests on submission and deeds weighed at judgment — mercy, but no atoning sacrifice and no sin-bearing mediator. <strong>Hinduism:</strong> the soul works toward <em>moksha</em> across many lives as karma balances every deed. <strong>Buddhism:</strong> often no creator to reconcile with — the goal is to extinguish craving through your own disciplined effort.</p>
+    <p>The common thread: <strong>the burden of getting right rests on you</strong> — your submission, your karma, your enlightenment.</p>
+    <p>Christianity flips it. No striving can produce flawless righteousness, so an infinite debt needs a <strong>perfect sacrifice</strong> — something no self-improvement can supply. That's what makes the God of the Bible uniquely <strong>gracious</strong>: salvation isn't wages earned but a gift given, bought by Christ, received by faith. Every other system asks you to save yourself; the gospel says <strong>God did the saving</strong>.</p>
+    <p class="foot">A fair note: sincere Muslims, Hindus, and Buddhists would describe their traditions in their own terms. The aim isn't to caricature them — only to show clearly where the Christian claim genuinely differs.</p>
+  </div>
+</div>
+
+<script>
+  // expand / collapse the suns
+  document.querySelectorAll('.node .sign').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var node = btn.closest('.node');
+      var open = node.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open);
+      if(open){ setTimeout(function(){ node.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 130); }
+    });
+  });
+
+  // easter egg overlay
+  var egg = document.getElementById('egg');
+  var overlay = document.getElementById('overlay');
+  var closeEgg = document.getElementById('closeEgg');
+  function openEgg(){ overlay.classList.add('show'); closeEgg.focus(); }
+  function hideEgg(){ overlay.classList.remove('show'); egg.focus(); }
+  egg.addEventListener('click', openEgg);
+  closeEgg.addEventListener('click', hideEgg);
+  overlay.addEventListener('click', function(e){ if(e.target === overlay) hideEgg(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && overlay.classList.contains('show')) hideEgg(); });
+</script>
+</body>
+</html>
