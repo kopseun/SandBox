@@ -8,7 +8,7 @@
   :root{
     --night:#1c1038; --dusk:#3a1550; --wine:#6d1c4e; --panel:#241338;
     --cream:#fff3dc; --sand:#f4d9b0; --clay:#d99a72; --dim:#9c6f78;
-    --gold:#ffcf3a; --amber:#ffab2e; --orange:#ff7d2e; --coral:#ff5d54; --rose:#ff6fa0;
+    --gold:#ffcf3a; --amber:#ffab2e; --orange:#ff7d2e; --coral:#ff5d54; --rose:#ff6fa0; --peach:#ff9a6b;
     --mono:"Courier New",ui-monospace,"Cascadia Code",monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -42,7 +42,7 @@
   h1{color:var(--cream);font-size:26px;line-height:1.2;font-weight:700;text-transform:uppercase;letter-spacing:.02em;text-shadow:3px 3px 0 var(--wine),5px 5px 0 rgba(0,0,0,.35)}
   h1 .glow{color:var(--gold);text-shadow:3px 3px 0 var(--orange)}
   .sub{margin-top:16px;font-size:12px;color:var(--clay);max-width:340px;margin-inline:auto;text-transform:none}
-  .hint{margin-top:18px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+  .hint{margin-top:18px;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--clay)}
   .hint::before{content:"\2600  "}
 
   /* map + curvy trail */
@@ -52,14 +52,19 @@
   .trail .glowline{stroke-width:9;opacity:.18;stroke-dasharray:none}
 
   /* astronaut */
-  .astro{position:absolute;left:0;top:0;width:44px;height:52px;z-index:5;transition:transform .12s linear;will-change:transform}
-  .astro svg{width:44px;height:52px;shape-rendering:crispEdges;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.4))}
+  .astro{position:absolute;left:0;top:0;width:88px;height:104px;z-index:5;transition:transform .12s linear,opacity .35s ease;will-change:transform}
+  .astro svg{width:88px;height:104px;shape-rendering:crispEdges;filter:drop-shadow(3px 4px 0 rgba(0,0,0,.4))}
+  .astro.ghost{opacity:.3;z-index:1}
+  .astro.jump svg{animation:hop .6s steps(8)}
   .astro .head{transform-box:fill-box;transform-origin:50% 100%;transition:transform .25s steps(3)}
   .astro.looking .head{transform:rotate(-14deg) translateY(-1px)}
   .astro .leg-l,.astro .leg-r{transform-box:fill-box;transform-origin:50% 0}
   .astro.walking .leg-l{animation:stepL .32s steps(2) infinite}
   .astro.walking .leg-r{animation:stepR .32s steps(2) infinite}
-  .spark{position:absolute;top:-6px;left:30px;font-size:13px;color:var(--gold);opacity:0;text-shadow:1px 1px 0 var(--orange)}
+  .astro .arm-l,.astro .arm-r{transform-box:fill-box;transform-origin:50% 0;transition:transform .22s steps(2)}
+  .astro.cheer .arm-l{transform:rotate(158deg) translateX(-1px)}
+  .astro.cheer .arm-r{transform:rotate(-158deg) translateX(1px)}
+  .spark{position:absolute;top:-10px;left:60px;font-size:20px;color:var(--gold);opacity:0;text-shadow:2px 2px 0 var(--orange)}
   .astro.looking .spark{animation:sparkle 1.6s steps(4) 1}
 
   /* node + sun sign */
@@ -85,9 +90,9 @@
   .glyph{width:64px;height:64px;display:grid;place-items:center;color:#160c26;
     background:var(--ac,var(--gold));box-shadow:4px 4px 0 rgba(0,0,0,.35), inset -3px -3px 0 rgba(0,0,0,.18), inset 3px 3px 0 rgba(255,255,255,.35)}
   .glyph svg{width:36px;height:36px;shape-rendering:crispEdges}
-  .step{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--ac,var(--gold))}
-  .sign h2{font-size:14px;font-weight:700;line-height:1.3;color:var(--cream);text-transform:uppercase;letter-spacing:.01em}
-  .tap{font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+  .step{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ac,var(--gold))}
+  .sign h2{font-size:15px;font-weight:700;line-height:1.3;color:var(--cream);text-transform:none;letter-spacing:0}
+  .tap{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);margin-top:2px}
   .node.open .tap{color:var(--ac)}
 
   /* progressive content */
@@ -97,11 +102,11 @@
   .panel{background:rgba(22,12,38,.72);border:3px solid rgba(255,171,46,.35);padding:16px 16px 4px;box-shadow:5px 5px 0 rgba(0,0,0,.35)}
   .block{overflow:hidden;transition:max-height .5s ease,opacity .35s ease,margin .35s ease}
   .block[data-stage="2"]{max-height:0;opacity:0}
-  .node.full .block[data-stage="2"]{max-height:1600px;opacity:1}
+  .node.open .block[data-stage="2"]{max-height:1600px;opacity:1}
   .block p{margin-bottom:14px;font-size:13.5px;color:var(--sand);text-transform:none;font-family:"Trebuchet MS",var(--mono)}
   .verse{display:block;border-left:4px solid var(--ac,var(--gold));padding:9px 0 9px 13px;margin:2px 0 16px;color:var(--cream);font-size:13px;font-family:"Trebuchet MS",var(--mono)}
-  .verse .ref{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ac,var(--gold));margin-top:8px}
-  .plabel{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ac,var(--gold));display:block;margin:2px 0 10px;padding-top:6px;border-top:3px dotted rgba(255,171,46,.3)}
+  .verse .ref{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ac,var(--gold));margin-top:8px}
+  .plabel{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ac,var(--gold));display:block;margin:2px 0 10px;padding-top:6px;border-top:3px dotted rgba(255,171,46,.3)}
   .subhead{font-family:"Trebuchet MS",var(--mono);font-size:13.5px;font-weight:700;color:var(--cream);margin:2px 0 8px}
 
   /* destination */
@@ -117,21 +122,22 @@
   .egg:hover,.egg:focus-visible{opacity:1;transform:scale(1.1) rotate(-4deg);outline:none}
   .egg:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
   .egg svg{width:56px;height:60px;filter:drop-shadow(2px 3px 0 rgba(0,0,0,.4))}
-  .egg .tip{position:absolute;right:62px;bottom:16px;white-space:nowrap;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--sand);background:rgba(22,12,38,.92);border:2px solid var(--rose);padding:5px 8px;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none}
+  .egg .tip{position:absolute;right:62px;bottom:16px;white-space:nowrap;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--sand);background:rgba(22,12,38,.92);border:2px solid var(--rose);padding:5px 8px;opacity:0;transform:translateX(6px);transition:.2s;pointer-events:none}
   .egg:hover .tip,.egg:focus-visible .tip{opacity:1;transform:translateX(0)}
 
   .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(12,6,26,.78);padding:0 12px 12px}
   .overlay.show{display:flex}
   .modal{width:100%;max-width:500px;max-height:84vh;overflow-y:auto;background:linear-gradient(160deg,var(--panel),#130a22);border:4px solid var(--rose);box-shadow:8px 8px 0 rgba(0,0,0,.5);padding:20px 18px 22px;animation:rise .3s steps(6)}
-  .modal .tagline{font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:var(--rose);margin-bottom:8px}
-  .modal h3{color:var(--cream);font-size:17px;font-weight:700;line-height:1.25;margin-bottom:14px;text-transform:uppercase}
+  .modal .tagline{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--rose);margin-bottom:8px}
+  .modal h3{color:var(--cream);font-size:18px;font-weight:700;line-height:1.25;margin-bottom:14px;text-transform:none}
   .modal p{font-size:13px;color:var(--sand);margin-bottom:12px;font-family:"Trebuchet MS",var(--mono)}
   .modal strong{color:var(--cream)}
   .modal .foot{font-size:11px;color:var(--dim);font-style:italic;border-top:3px dotted rgba(255,111,160,.35);padding-top:11px;margin-top:2px}
-  .close{position:sticky;top:0;float:right;margin:-4px -2px 0 0;width:34px;height:34px;border:3px solid var(--rose);background:var(--panel);color:var(--rose);font-size:17px;cursor:pointer;line-height:1;font-family:var(--mono)}
+  .close{position:sticky;top:0;float:right;margin:-4px -2px 0 0;width:44px;height:44px;border:3px solid var(--rose);background:var(--panel);color:var(--rose);font-size:22px;cursor:pointer;line-height:1;font-family:var(--mono)}
   .close:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
 
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-34px)}70%{transform:translateY(-12px)}100%{transform:translateY(0)}}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
   @keyframes stepL{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(-1px,1px) rotate(-10deg)}}
   @keyframes stepR{0%{transform:translate(0,1px) rotate(8deg)}50%{transform:translate(1px,0) rotate(0)}}
@@ -151,8 +157,8 @@
   <header>
     <div class="eyebrow"><span class="dot"></span>A Pixel Pilgrimage</div>
     <h1>Serving an <span class="glow">Unjust Boss</span><br>&amp; the Road Home</h1>
-    <p class="sub">Walk the trail down the suns. Tap once for the verse, tap again for the principle.</p>
-    <p class="hint">Tap a sun · watch the traveler look up</p>
+    <p class="sub">Walk the trail down the suns. Tap a sun to reveal its verse and the principle behind it.</p>
+    <p class="hint">Tap a sun &mdash; the traveler walks over and opens it</p>
   </header>
 
   <div class="map" id="map">
@@ -177,8 +183,8 @@
         <g class="leg-l"><rect x="15" y="38" width="6" height="10" fill="#fff3dc"/><rect x="15" y="46" width="6" height="4" fill="#ff7d2e"/></g>
         <g class="leg-r"><rect x="23" y="38" width="6" height="10" fill="#fff3dc"/><rect x="23" y="46" width="6" height="4" fill="#ff7d2e"/></g>
         <!-- arms -->
-        <rect x="8" y="26" width="6" height="9" fill="#fff3dc"/><rect x="8" y="33" width="6" height="4" fill="#ff7d2e"/>
-        <rect x="30" y="26" width="6" height="9" fill="#fff3dc"/><rect x="30" y="33" width="6" height="4" fill="#ff7d2e"/>
+        <g class="arm-l"><rect x="8" y="26" width="6" height="9" fill="#fff3dc"/><rect x="8" y="33" width="6" height="4" fill="#ff7d2e"/></g>
+        <g class="arm-r"><rect x="30" y="26" width="6" height="9" fill="#fff3dc"/><rect x="30" y="33" width="6" height="4" fill="#ff7d2e"/></g>
         <!-- torso -->
         <rect x="13" y="24" width="18" height="15" fill="#fff3dc"/>
         <rect x="18" y="28" width="8" height="7" fill="#ff5d54"/>
@@ -200,7 +206,7 @@
         <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/><rect x="10" y="8" width="4" height="10" fill="#160c26"/><rect x="7" y="11" width="10" height="4" fill="#160c26"/></svg></span>
         <span class="step">Sun 01</span>
         <h2>Submission that isn't about the leader</h2>
-        <span class="tap">tap &#8594; verse</span>
+        <span class="tap">tap to reveal</span>
       </button>
       <div class="content"><div class="panel">
         <div class="block" data-stage="1">
@@ -219,7 +225,7 @@
         <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4 3 5-6 5 6 4-3-2 12H5z"/></svg></span>
         <span class="step">Sun 02</span>
         <h2>Your real boss is Jesus</h2>
-        <span class="tap">tap &#8594; verse</span>
+        <span class="tap">tap to reveal</span>
       </button>
       <div class="content"><div class="panel">
         <div class="block" data-stage="1">
@@ -238,7 +244,7 @@
         <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 18c3-6 5-6 5 0M17 18c0-6 2-6 5 0M7 18c2.5-7 7.5-7 10 0"/><rect x="2" y="17" width="20" height="3"/></svg></span>
         <span class="step">Sun 03</span>
         <h2>Why it has to be Jesus specifically</h2>
-        <span class="tap">tap &#8594; verse</span>
+        <span class="tap">tap to reveal</span>
       </button>
       <div class="content"><div class="panel">
         <div class="block" data-stage="1">
@@ -256,16 +262,14 @@
     <!-- 4 -->
     <div class="node" style="--ac:var(--coral)">
       <button class="sign" aria-expanded="false" style="--d:.9s">
-        <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21S3 15 3 8.5C3 5.4 5.4 3 8.5 3c1.7 0 3.3.9 3.5 1.5C12.2 3.9 13.8 3 15.5 3 18.6 3 21 5.4 21 8.5 21 15 12 21 12 21z"/></svg></span>
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="10" cy="12" r="7"/><rect x="8" y="10" width="4" height="4" fill="#160c26"/><circle cx="19" cy="6" r="1.6"/><circle cx="21.5" cy="3" r="1"/></svg></span>
         <span class="step">Sun 04</span>
-        <h2>Why every one of us needs that road</h2>
-        <span class="tap">tap &#8594; verse</span>
+        <h2>Sin is an inside job</h2>
+        <span class="tap">tap to reveal</span>
       </button>
       <div class="content"><div class="panel">
         <div class="block" data-stage="1">
           <span class="verse">"You have heard that it was said to those of old, &lsquo;You shall not murder; and whoever murders will be liable to judgment.&rsquo; But I say to you that everyone who is angry with his brother will be liable to judgment... You have heard that it was said, &lsquo;You shall not commit adultery.&rsquo; But I say to you that everyone who looks at a woman with lustful intent has already committed adultery with her in his heart."<span class="ref">Matthew 5:21&ndash;22, 27&ndash;28 (ESV)</span></span>
-          <span class="verse">"All the ways of a man are pure in his own eyes, but the Lord weighs the spirit [motives]."<span class="ref">Proverbs 16:2 (ESV)</span></span>
-          <span class="verse">"...For the Lord sees not as man sees: man looks on the outward appearance, but the Lord looks on the heart."<span class="ref">1 Samuel 16:7 (ESV)</span></span>
         </div>
         <div class="block" data-stage="2">
           <span class="plabel">The Core Principle</span>
@@ -273,9 +277,6 @@
           <div class="subhead">1. Sin is an "Inside Job" (The Standard of the Mind)</div>
           <p>We often define sin purely by our actions, but Jesus completely redefined it during the Sermon on the Mount. He explained that the seed of sin is planted in our thought lives long before it ever manifests in our hands.</p>
           <p><strong>The Challenge:</strong> According to Jesus, hatred in the mind is spiritual murder, and a lingering lustful thought is spiritual adultery. Even if you have perfect external self-control, a chaotic, bitter, or envious thought life means you have still broken God&rsquo;s law of love.</p>
-          <div class="subhead">2. Even Our "Good Deeds" Can Be Sinful (The Standard of Motive)</div>
-          <p>Sometimes we do the right thing, but we do it for the wrong reason&mdash;perhaps to be seen by others, to feel superior, or to quiet a guilty conscience. God does not just look at what we do; He weighs why we do it.</p>
-          <p><strong>The Challenge:</strong> If you help a colleague but secretly resent them, or if you do a favor just to get something in return, that action is compromised. In God&rsquo;s eyes, a good deed done with a selfish motive is still stained by sin.</p>
         </div>
       </div></div>
     </div>
@@ -283,10 +284,32 @@
     <!-- 5 -->
     <div class="node" style="--ac:var(--rose)">
       <button class="sign" aria-expanded="false" style="--d:1.2s">
+        <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="11" y="3" width="2" height="16"/><rect x="5" y="18" width="14" height="2"/><rect x="4" y="6" width="16" height="2"/><path d="M4 7L1.5 12h5z"/><path d="M20 7l-2.5 5h5z"/></svg></span>
+        <span class="step">Sun 05</span>
+        <h2>Even good deeds can be sinful</h2>
+        <span class="tap">tap to reveal</span>
+      </button>
+      <div class="content"><div class="panel">
+        <div class="block" data-stage="1">
+          <span class="verse">"All the ways of a man are pure in his own eyes, but the Lord weighs the spirit [motives]."<span class="ref">Proverbs 16:2 (ESV)</span></span>
+          <span class="verse">"...For the Lord sees not as man sees: man looks on the outward appearance, but the Lord looks on the heart."<span class="ref">1 Samuel 16:7 (ESV)</span></span>
+        </div>
+        <div class="block" data-stage="2">
+          <span class="plabel">The Core Principle</span>
+          <div class="subhead">2. Even Our "Good Deeds" Can Be Sinful (The Standard of Motive)</div>
+          <p>Sometimes we do the right thing, but we do it for the wrong reason&mdash;perhaps to be seen by others, to feel superior, or to quiet a guilty conscience. God does not just look at what we do; He weighs why we do it.</p>
+          <p><strong>The Challenge:</strong> If you help a colleague but secretly resent them, or if you do a favor just to get something in return, that action is compromised. In God&rsquo;s eyes, a good deed done with a selfish motive is still stained by sin.</p>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 6 -->
+    <div class="node" style="--ac:var(--peach)">
+      <button class="sign" aria-expanded="false" style="--d:1.5s">
         <span class="glyph"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="9" width="6" height="6"/><rect x="11" y="2" width="2" height="5"/><rect x="11" y="17" width="2" height="5"/><rect x="2" y="11" width="5" height="2"/><rect x="17" y="11" width="5" height="2"/><rect x="5" y="5" width="3" height="3"/><rect x="16" y="5" width="3" height="3"/><rect x="5" y="16" width="3" height="3"/><rect x="16" y="16" width="3" height="3"/></svg></span>
-        <span class="step">Sun 05 &middot; Arrival</span>
+        <span class="step">Sun 06 &middot; Arrival</span>
         <h2>Bringing it all together</h2>
-        <span class="tap">tap &#8594; open</span>
+        <span class="tap">tap to reveal</span>
       </button>
       <div class="content"><div class="panel">
         <div class="block" data-stage="1">
@@ -359,10 +382,10 @@
   }
   function placeAt(y){
     var w = map.offsetWidth;
-    var x = xForY(y, w) - 22;      // center 44px sprite
+    var x = xForY(y, w) - 44;      // center 88px sprite
     astro.style.transform = 'translate('+x+'px,'+y+'px)';
   }
-  var focusMode=false, walkT, focusT;
+  var focusMode=false, walkT, stepTs=[];
   function follow(){
     if(focusMode) return;
     var rect = map.getBoundingClientRect();
@@ -371,50 +394,98 @@
     var ref = window.scrollY + window.innerHeight*0.5;
     var f = (ref - mapTop) / h;
     f = Math.max(0, Math.min(1, f));
-    placeAt(f * (h - 52));
+    placeAt(f * (h - 104));
   }
+
+  // ---- the astronaut is the one who opens & closes the suns (accordion) ----
+  var openNode = null, seq = 0;
+  function clearSteps(){ stepTs.forEach(clearTimeout); stepTs=[]; }
+  function signY(node){
+    var mapRect = map.getBoundingClientRect();
+    var r = node.querySelector('.sign').getBoundingClientRect();
+    return Math.max(0, (r.top - mapRect.top) + 6);
+  }
+  function setLabel(node, txt){ var t=node.querySelector('.tap'); if(t) t.innerHTML=txt; }
+  function collapse(node){
+    if(!node) return;
+    node.classList.remove('open');
+    var b=node.querySelector('.sign'); if(b) b.setAttribute('aria-expanded','false');
+    setLabel(node,'tap to reveal');
+  }
+  function ghostIfOpen(){ astro.classList.toggle('ghost', !!openNode); }
+
+  function openSun(node){
+    var mySeq = ++seq;
+    clearSteps();
+    astro.classList.remove('looking','cheer','jump');
+    if(openNode && openNode!==node) collapse(openNode);   // accordion: close the other
+    openNode = node;
+    focusMode = true;
+    astro.classList.remove('ghost');            // opaque + in front for the walk-up
+    astro.classList.add('walking');
+    if(!reduce) astro.style.transition = 'transform .5s cubic-bezier(.4,0,.2,1)';
+    placeAt(signY(node));                        // glide beside the sun
+
+    var G = reduce ? 0 : 500;                    // travel time
+    var L = reduce ? 0 : 650;                    // full look before opening
+
+    stepTs.push(setTimeout(function(){           // arrive, then look up at the sun
+      if(mySeq!==seq) return;
+      astro.classList.remove('walking');
+      astro.style.transition='';
+      astro.classList.add('looking');
+    }, G));
+
+    stepTs.push(setTimeout(function(){           // the sun opens
+      if(mySeq!==seq) return;
+      node.classList.add('open');
+      var b=node.querySelector('.sign'); if(b) b.setAttribute('aria-expanded','true');
+      setLabel(node,'tap to close');
+    }, G+L));
+
+    stepTs.push(setTimeout(function(){           // then fade + duck behind the text
+      if(mySeq!==seq) return;
+      astro.classList.remove('looking');
+      ghostIfOpen();
+      focusMode = false;
+    }, G+L+540));
+  }
+
+  function closeSun(node){
+    ++seq; clearSteps();
+    astro.classList.remove('ghost','looking','cheer','jump');   // steps back out in front
+    collapse(node);
+    if(openNode===node) openNode=null;
+  }
+
+  document.querySelectorAll('.node .sign').forEach(function(btn){
+    var node = btn.closest('.node');
+    setLabel(node,'tap to reveal');
+    btn.addEventListener('click', function(){
+      if(node.classList.contains('open')) closeSun(node);
+      else openSun(node);
+    });
+  });
+
+  // close the open sun once you've scrolled past all of its content
+  function checkScrollPast(){
+    if(!openNode || focusMode) return;
+    var r = openNode.getBoundingClientRect();
+    if(r.bottom < 90 || r.top > window.innerHeight - 40){
+      var n = openNode; openNode = null; ++seq; clearSteps();
+      collapse(n); ghostIfOpen();
+    }
+  }
+
   var raf=false;
   window.addEventListener('scroll', function(){
-    if(!raf){ raf=true; requestAnimationFrame(function(){ follow(); raf=false; }); }
-    if(!reduce){
+    if(!raf){ raf=true; requestAnimationFrame(function(){ follow(); checkScrollPast(); raf=false; }); }
+    if(!reduce && !focusMode){
       astro.classList.add('walking');
       clearTimeout(walkT);
       walkT = setTimeout(function(){ astro.classList.remove('walking'); }, 170);
     }
   }, {passive:true});
-
-  // reveal cycle + astronaut looks at the sun
-  document.querySelectorAll('.node .sign').forEach(function(btn){
-    var node = btn.closest('.node');
-    var hasStage2 = node.querySelector('.block[data-stage="2"]') !== null;
-    var maxStage = hasStage2 ? 2 : 1;
-    var tap = btn.querySelector('.tap');
-    btn.addEventListener('click', function(){
-      var s = (parseInt(node.dataset.stage||'0',10) + 1) % (maxStage+1);
-      node.dataset.stage = s;
-      node.classList.toggle('open', s>=1);
-      node.classList.toggle('full', s===2);
-      btn.setAttribute('aria-expanded', s>=1);
-      if(s===0)      tap.innerHTML = hasStage2 ? 'tap &#8594; verse' : 'tap &#8594; open';
-      else if(s===1) tap.innerHTML = hasStage2 ? 'tap &#8594; principle' : 'tap &#8594; close';
-      else           tap.innerHTML = 'tap &#8594; close';
-      lookAt(node);
-      if(s>=1) setTimeout(function(){ node.scrollIntoView({behavior:'smooth', block:'nearest'}); }, 140);
-    });
-  });
-
-  function lookAt(node){
-    var mapRect = map.getBoundingClientRect();
-    var nRect = node.getBoundingClientRect();
-    var y = Math.max(0, (nRect.top - mapRect.top) + 8);
-    focusMode = true;
-    if(!reduce) astro.style.transition = 'transform .55s cubic-bezier(.4,0,.2,1)';
-    placeAt(y);
-    astro.classList.add('looking');
-    setTimeout(function(){ astro.style.transition=''; }, 580);
-    clearTimeout(focusT);
-    focusT = setTimeout(function(){ focusMode=false; astro.classList.remove('looking'); follow(); }, 1900);
-  }
 
   // easter egg overlay
   var egg=document.getElementById('egg'), overlay=document.getElementById('overlay'), closeEgg=document.getElementById('closeEgg');
